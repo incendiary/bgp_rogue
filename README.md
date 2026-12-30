@@ -111,7 +111,7 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker Compose setup and webhook creation
 
 ## Development
 
-The project uses [Ruff](https://docs.astral.sh/ruff/) and [Black](https://black.readthedocs.io/) for linting and formatting, enforced via [pre-commit](https://pre-commit.com/) hooks (including [Gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning).
+The project uses [Ruff](https://docs.astral.sh/ruff/) for linting and formatting, enforced via [pre-commit](https://pre-commit.com/) hooks (including [Gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning).
 
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
@@ -127,7 +127,7 @@ pre-commit install
 |---|---|---|
 | 1 | ✅ Done | Secret scan — confirmed no credentials in working tree or git history |
 | 2 | ✅ Done | Refactor: replace hardcoded event parameters with CLI arguments (`argparse`) |
-| 3 | ✅ Done | Tooling: Ruff, Black, Gitleaks pre-commit hooks, `pyproject.toml` |
+| 3 | ✅ Done | Tooling: Ruff, Gitleaks pre-commit hooks, `pyproject.toml` |
 | 4 | ✅ Done | Documentation: professional README with architecture, usage, and roadmap |
 | 5 | ✅ Done | Pin Docker base image to a digest for reproducible builds |
 | 6 | ✅ Done | GitHub Actions CI workflow (lint + Docker build) |
