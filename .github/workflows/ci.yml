@@ -28,13 +28,13 @@ jobs:
           python-version: "3.11"
 
       - name: Install tools
-        run: pip install ruff black pytest
+        run: pip install ruff==0.17.3 pytest
 
       - name: Ruff
         run: ruff check .
 
-      - name: Black
-        run: black --check .
+      - name: Ruff format
+        run: ruff format --check .
 
       - name: Pytest
         run: pytest -v
