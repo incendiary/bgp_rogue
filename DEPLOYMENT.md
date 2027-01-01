@@ -52,7 +52,7 @@ DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR/WEBHOOK docker compose
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DISCORD_WEBHOOK_URL` | No | Discord channel webhook URL. When set, a message is posted for every detected hijack. |
+| `DISCORD_WEBHOOK_URL` | No | Discord channel webhook URL. When set, a message is posted once for each hijacked prefix and origin AS in a run. |
 
 ### Creating a Discord webhook
 

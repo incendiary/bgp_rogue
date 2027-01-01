@@ -31,6 +31,8 @@ RouteViews collector (rrc00)
                 └─ YES → print "*** Potential Hijack ***"
 ```
 
+If no data at all could be read (for example, a mistyped collector name), the script says so and exits with a non-zero status.
+
 The script chunks the review window into `--interval`-minute slices and processes each slice sequentially, printing progress as it goes. Only the `rrc00` collector is used by default; this can be changed in the source.
 
 ---
@@ -71,6 +73,8 @@ docker run bgprogue \
 | `--interval` | No | Chunk size in minutes (default: `180`). |
 | `--collector` | No | BGP collector to query (repeatable, default: `rrc00`). See [collector list](http://www.routeviews.org/routeviews/index.php/collectors/). |
 
+**Run once per network owner.** Every `--authorized-as` applies to every `--prefix`, so if one run covers prefixes belonging to different owners, one of them announcing another's prefix is not reported.
+
 ### Example — BGPStream event [#251745](http://bgpstream.com/event/251745)
 
 `185.70.40.0/24` (owned by AS62371) was hijacked by AS1221 on 29 Sep 2020.
@@ -86,9 +90,9 @@ docker run bgprogue \
 Expected output when a hijack is detected:
 
 ```
-currently reviewing from 2020-09-29 16:00:00 UTC to 2020-09-29 19:00:00 UTC
+currently reviewing from 2020-09-29 16:00:00 UTC to 2020-09-29 18:59:59 UTC
 Got Stream
-Expected Announcement found: 185.70.40.0/24 - 1299 3356 1221 - 1221
+Announcement found: 185.70.40.0/24 - 1299 3356 1221 - 1221
 *** Potential Hijack ***
  prefix 185.70.40.0/24 by as 1221
 ```
@@ -97,7 +101,7 @@ Expected Announcement found: 185.70.40.0/24 - 1299 3356 1221 - 1221
 
 ## Discord Alerting
 
-Set the `DISCORD_WEBHOOK_URL` environment variable to receive a message in a Discord channel whenever a potential hijack is detected:
+Set the `DISCORD_WEBHOOK_URL` environment variable to receive a message in a Discord channel when a potential hijack is detected, once for each prefix and origin AS in a run:
 
 ```sh
 docker run -e DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR/WEBHOOK bgprogue \
