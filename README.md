@@ -4,7 +4,7 @@
 
 A containerised BGP prefix hijack detector. It streams historical BGP route announcements via [pybgpstream](https://bgpstream.caida.org/docs/tools/pybgpstream) and flags any origin AS that is not in your authorised list — a strong signal of a route hijack.
 
-![Demo](bgp_rogue.fin.gif)
+**Authorised use only.** Use this tool only for networks you own or are authorised to monitor, and for research or education. It comes with no warranty, and you are responsible for how you use it.
 
 ---
 
@@ -20,10 +20,10 @@ BGP (Border Gateway Protocol) is the routing protocol that connects autonomous s
 pybgpstream (CAIDA BGPStream API)
         │
         ▼
-RouteViews collector (rrc00)
+RIPE RIS collector (rrc00)
         │  BGP UPDATE messages (archived)
         ▼
- pybgpstream-print.py
+ pybgpstream_print.py
         │
         ├─ for each UPDATE: extract origin AS from AS path
         │
@@ -33,7 +33,7 @@ RouteViews collector (rrc00)
 
 If no data at all could be read (for example, a mistyped collector name), the script says so and exits with a non-zero status.
 
-The script chunks the review window into `--interval`-minute slices and processes each slice sequentially, printing progress as it goes. Only the `rrc00` collector is used by default; this can be changed in the source.
+The script chunks the review window into `--interval`-minute slices and processes each slice sequentially, printing progress as it goes. Only the RIPE RIS `rrc00` collector is used by default; choose others with `--collector`.
 
 ---
 
@@ -48,6 +48,8 @@ No local Python environment is required — all dependencies are bundled in the 
 ## Setup
 
 ```sh
+git clone https://github.com/incendiary/bgp_rogue.git
+cd bgp_rogue
 docker build -t bgprogue .
 ```
 
@@ -123,6 +125,13 @@ pip install pre-commit
 pre-commit install
 ```
 
+To run the tests (pybgpstream is stubbed, so they need no BGP data or network):
+
+```sh
+pip install pytest
+pytest
+```
+
 ---
 
 ## Roadmap
@@ -139,7 +148,6 @@ pre-commit install
 | 8 | ✅ Done | Support configurable collectors via `--collector` flag |
 | [#4](https://github.com/incendiary/bgp_rogue/issues/4) | ✅ Done | Discord webhook alerting on hijack detection (set `DISCORD_WEBHOOK_URL`) |
 | [#5](https://github.com/incendiary/bgp_rogue/issues/5) | ✅ Done | Containerised deployment guide (`DEPLOYMENT.md`) |
-| [#6](https://github.com/incendiary/bgp_rogue/issues/6) | ✅ Done | detect-secrets baseline and pre-commit hook |
 | 9 | 🔲 Planned | ASN-to-org name enrichment — resolve origin AS to operator name via bgpview.io API for human-readable hijack alerts |
 
 ---
@@ -147,6 +155,10 @@ pre-commit install
 ---
 
 > **Note:** Claude was used to help uplift this older project for public release. Things should work, but in some cases I haven't been able to check end-to-end. PRs and fixes are very welcome.
+
+## Credits
+
+Built on [BGPStream and pybgpstream](https://bgpstream.caida.org/) by CAIDA. The Dockerfile and script were adapted from a CAIDA example: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

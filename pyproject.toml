@@ -1,6 +1,6 @@
 [project]
 name = "bgp-rogue"
-version = "0.1.0"
+version = "1.1.0"
 description = "Detect BGP prefix hijacks by monitoring route announcements via pybgpstream"
 requires-python = ">=3.8"
 dependencies = ["pybgpstream"]
