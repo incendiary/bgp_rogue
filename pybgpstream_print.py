@@ -1,25 +1,33 @@
 #!/usr/bin/env python
 import argparse
 import datetime
+import http.client
 import json as _json
 import os
-import urllib.error
 import urllib.request
 
 import pybgpstream
 
 
+def _webhook_url() -> str:
+    return os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+
+
 def _send_discord_alert(message: str) -> None:
     """Send a message to Discord via webhook. No-op if DISCORD_WEBHOOK_URL is unset."""
-    url = os.environ.get("DISCORD_WEBHOOK_URL")
+    url = _webhook_url()
     if not url:
         return
     payload = _json.dumps({"content": message}).encode()
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+    # Discord refuses Python's default User-Agent
+    headers = {"Content-Type": "application/json", "User-Agent": "bgp-rogue"}
     try:
+        req = urllib.request.Request(url, data=payload, headers=headers)
         urllib.request.urlopen(req, timeout=5)
-    except (urllib.error.URLError, OSError) as exc:
-        print(f"[!] Discord alert failed: {exc}", flush=True)
+    except (OSError, ValueError, http.client.HTTPException) as exc:
+        # only OSError text is safe to print: the others can quote the URL and its token
+        reason = exc if isinstance(exc, OSError) else type(exc).__name__
+        print(f"[!] Discord alert failed: {reason}", flush=True)
 
 
 filter_start_date_time_obj = None
@@ -134,6 +142,8 @@ def main():
         "See routeviews.org/routeviews/index.php/collectors/",
     )
     args = parser.parse_args()
+    if _webhook_url() and not _webhook_url().lower().startswith("https://"):
+        parser.error("DISCORD_WEBHOOK_URL must start with https://")
 
     search_streams(
         start_time=args.start,
