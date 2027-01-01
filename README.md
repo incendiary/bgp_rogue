@@ -99,7 +99,7 @@ Expected Announcement found: 185.70.40.0/24 - 1299 3356 1221 - 1221
 
 ## Discord Alerting
 
-Set the `DISCORD_WEBHOOK_URL` environment variable to receive a message in a Discord channel whenever a potential hijack is detected:
+Set the `DISCORD_WEBHOOK_URL` environment variable to receive a message in a Discord channel when a potential hijack is detected, once for each prefix and origin AS in a run:
 
 ```sh
 docker run -e DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR/WEBHOOK bgprogue \

@@ -76,3 +76,26 @@ def test_slices_do_not_share_a_boundary_second(tool):
 def test_last_second_is_read_when_a_slice_ends_just_before_stop(tool):
     tool.run(stop="2020-09-29 16:10:01", extra=["--interval", "10"])
     assert _windows(tool)[-1] == ("16:10:01", "16:10:01")
+
+
+def test_one_discord_post_per_prefix_and_origin(tool, capsys):
+    tool.webhook()
+    tool.records = [Record([announcement()] * 300), Record([announcement("1299 64500")])]
+    tool.run(extra=["--interval", "10"])  # three slices
+    assert len(tool.requests) == 2
+    assert capsys.readouterr().out.count("Potential Hijack") == 903
+
+
+def test_failed_discord_post_is_tried_again(tool, monkeypatch):
+    attempts = []
+
+    def urlopen(req, timeout=None):
+        attempts.append(req)
+        if len(attempts) == 1:
+            raise OSError("rate limited")
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    tool.webhook()
+    tool.records = [Record([announcement()] * 3)]
+    tool.run()
+    assert len(attempts) == 2

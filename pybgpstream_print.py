@@ -15,11 +15,14 @@ def _webhook_url() -> str:
     return os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 
 
-def _send_discord_alert(message: str) -> None:
-    """Send a message to Discord via webhook. No-op if DISCORD_WEBHOOK_URL is unset."""
+def _send_discord_alert(message: str) -> bool:
+    """Send a message to Discord via webhook. No-op if DISCORD_WEBHOOK_URL is unset.
+
+    Returns False if the message was not delivered.
+    """
     url = _webhook_url()
     if not url:
-        return
+        return True
     payload = _json.dumps({"content": message}).encode()
     # Discord refuses Python's default User-Agent
     headers = {"Content-Type": "application/json", "User-Agent": "bgp-rogue"}
@@ -30,6 +33,8 @@ def _send_discord_alert(message: str) -> None:
         # only OSError text is safe to print: the others can quote the URL and its token
         reason = exc if isinstance(exc, OSError) else type(exc).__name__
         print(f"[!] Discord alert failed: {reason}", flush=True)
+        return False
+    return True
 
 
 def _check_elem(elem, list_of_auth_as):
@@ -39,7 +44,7 @@ def _check_elem(elem, list_of_auth_as):
     return pref, aspath, asorin, asorin not in list_of_auth_as
 
 
-def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors):
+def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors, alerted):
     from_time = start.strftime("%Y-%m-%d %H:%M:%S UTC")
     until_time = end.strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -63,7 +68,9 @@ def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors):
             if is_hijack:
                 alert = f"*** Potential Hijack ***\n prefix {pref} by as {asorin}"
                 print(alert)
-                _send_discord_alert(alert)
+                # one Discord message per (prefix, origin), so repeats cannot hit rate limits
+                if (pref, asorin) not in alerted and _send_discord_alert(alert):
+                    alerted.add((pref, asorin))
                 print(elem)
 
         except AttributeError:
@@ -79,9 +86,10 @@ def search_streams(start_time, stop_time, list_of_auth_as, list_of_prefixes, int
     print("looking from {} to {}".format(start_time, stop_time), end="\n", flush=True)
 
     start = start_time
+    alerted = set()
     while start <= stop_time:
         end = min(start + datetime.timedelta(minutes=interval), stop_time)
-        generate_streams(list_of_prefixes, list_of_auth_as, start, end, collectors)
+        generate_streams(list_of_prefixes, list_of_auth_as, start, end, collectors, alerted)
         # BGPStream includes both ends of a window, so the next one starts a second later
         start = end + datetime.timedelta(seconds=1)
 
