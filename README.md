@@ -71,6 +71,8 @@ docker run bgprogue \
 | `--interval` | No | Chunk size in minutes (default: `180`). |
 | `--collector` | No | BGP collector to query (repeatable, default: `rrc00`). See [collector list](http://www.routeviews.org/routeviews/index.php/collectors/). |
 
+**Run once per network owner.** Every `--authorized-as` applies to every `--prefix`, so if one run covers prefixes belonging to different owners, one of them announcing another's prefix is not reported.
+
 ### Example — BGPStream event [#251745](http://bgpstream.com/event/251745)
 
 `185.70.40.0/24` (owned by AS62371) was hijacked by AS1221 on 29 Sep 2020.

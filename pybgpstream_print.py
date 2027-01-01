@@ -117,7 +117,8 @@ def _minutes(value):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Detect BGP prefix hijacks by monitoring route announcements."
+        description="Detect BGP prefix hijacks by monitoring route announcements.",
+        epilog="Run once per network owner: every --authorized-as applies to every --prefix.",
     )
     parser.add_argument(
         "--prefix",
