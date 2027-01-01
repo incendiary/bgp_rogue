@@ -32,9 +32,6 @@ def _send_discord_alert(message: str) -> None:
         print(f"[!] Discord alert failed: {reason}", flush=True)
 
 
-filter_start_date_time_obj = None
-
-
 def _check_elem(elem, list_of_auth_as):
     pref = elem.fields["prefix"]
     aspath = elem.fields["as-path"]
@@ -42,12 +39,9 @@ def _check_elem(elem, list_of_auth_as):
     return pref, aspath, asorin, asorin not in list_of_auth_as
 
 
-def generate_streams(list_of_prefix, list_of_auth_as, interval, collectors):
-    global filter_start_date_time_obj
-
-    filter_end_date_time_obj = filter_start_date_time_obj + datetime.timedelta(minutes=interval)
-    from_time = filter_start_date_time_obj.strftime("%Y-%m-%d %H:%M:%S UTC")
-    until_time = filter_end_date_time_obj.strftime("%Y-%m-%d %H:%M:%S UTC")
+def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors):
+    from_time = start.strftime("%Y-%m-%d %H:%M:%S UTC")
+    until_time = end.strftime("%Y-%m-%d %H:%M:%S UTC")
 
     print("currently reviewing from {} to {}".format(from_time, until_time), end="\n", flush=True)
 
@@ -80,19 +74,16 @@ def generate_streams(list_of_prefix, list_of_auth_as, interval, collectors):
             print(e)
             print(elem, end="\n", flush=True)
 
-    filter_start_date_time_obj = filter_start_date_time_obj + datetime.timedelta(minutes=interval)
-
 
 def search_streams(start_time, stop_time, list_of_auth_as, list_of_prefixes, interval, collectors):
-    global filter_start_date_time_obj
-
-    filter_start_date_time_obj = start_time
-    finish_date_time_obj = stop_time
-
     print("looking from {} to {}".format(start_time, stop_time), end="\n", flush=True)
 
-    while finish_date_time_obj > filter_start_date_time_obj:
-        generate_streams(list_of_prefixes, list_of_auth_as, interval, collectors)
+    start = start_time
+    while start <= stop_time:
+        end = min(start + datetime.timedelta(minutes=interval), stop_time)
+        generate_streams(list_of_prefixes, list_of_auth_as, start, end, collectors)
+        # BGPStream includes both ends of a window, so the next one starts a second later
+        start = end + datetime.timedelta(seconds=1)
 
 
 def _prefix(value):

@@ -53,3 +53,26 @@ def test_bad_argument_exits_with_a_usage_error(tool, bad):
         tool.run(**bad)
     assert exc.value.code == 2
     assert not tool.streams
+
+
+def _windows(tool):
+    return [(s["from_time"][11:19], s["until_time"][11:19]) for s in tool.streams]
+
+
+def test_review_ends_at_stop(tool):
+    tool.run()
+    assert _windows(tool) == [("16:00:00", "16:30:00")]
+
+
+def test_slices_do_not_share_a_boundary_second(tool):
+    tool.run(extra=["--interval", "10"])
+    assert _windows(tool) == [
+        ("16:00:00", "16:10:00"),
+        ("16:10:01", "16:20:01"),
+        ("16:20:02", "16:30:00"),
+    ]
+
+
+def test_last_second_is_read_when_a_slice_ends_just_before_stop(tool):
+    tool.run(stop="2020-09-29 16:10:01", extra=["--interval", "10"])
+    assert _windows(tool)[-1] == ("16:10:01", "16:10:01")
