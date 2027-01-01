@@ -76,7 +76,7 @@ def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors, al
                 if is_hijack:
                     alert = f"*** Potential Hijack ***\n prefix {pref} by as {asorin}"
                     print(alert)
-                    # one Discord message per (prefix, origin), so repeats cannot hit rate limits
+                    # one delivered message per (prefix, origin), to stay within Discord rate limits
                     if (pref, asorin) not in alerted and _send_discord_alert(alert):
                         alerted.add((pref, asorin))
                     print(elem)
