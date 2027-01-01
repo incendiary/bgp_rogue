@@ -147,6 +147,10 @@ pre-commit install
 
 > **Note:** Claude was used to help uplift this older project for public release. Things should work, but in some cases I haven't been able to check end-to-end. PRs and fixes are very welcome.
 
+## Credits
+
+Built on [BGPStream and pybgpstream](https://bgpstream.caida.org/) by CAIDA. The Dockerfile and script were adapted from a CAIDA example: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## License
 
 GPL-3.0 License © [incendiary](https://github.com/incendiary)
