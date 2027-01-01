@@ -2,8 +2,10 @@
 import argparse
 import datetime
 import http.client
+import ipaddress
 import json as _json
 import os
+import re
 import urllib.request
 
 import pybgpstream
@@ -84,13 +86,42 @@ def generate_streams(list_of_prefix, list_of_auth_as, interval, collectors):
 def search_streams(start_time, stop_time, list_of_auth_as, list_of_prefixes, interval, collectors):
     global filter_start_date_time_obj
 
-    filter_start_date_time_obj = datetime.datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-    finish_date_time_obj = datetime.datetime.strptime(stop_time, "%Y-%m-%d %H:%M:%S")
+    filter_start_date_time_obj = start_time
+    finish_date_time_obj = stop_time
 
     print("looking from {} to {}".format(start_time, stop_time), end="\n", flush=True)
 
     while finish_date_time_obj > filter_start_date_time_obj:
         generate_streams(list_of_prefixes, list_of_auth_as, interval, collectors)
+
+
+def _prefix(value):
+    try:
+        if "/" in value:
+            return str(ipaddress.ip_network(value))
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError(f"{value!r} is not a network prefix such as 185.70.40.0/24")
+
+
+def _asn(value):
+    match = re.fullmatch(r"(?:AS)?([0-9]+)", value, re.IGNORECASE)
+    if not match:
+        raise argparse.ArgumentTypeError(f"{value!r} is not an AS number such as 62371")
+    return str(int(match.group(1)))
+
+
+def _datetime(value):
+    try:
+        return datetime.datetime.strptime(value, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        raise argparse.ArgumentTypeError(f'{value!r} is not "YYYY-MM-DD HH:MM:SS"') from None
+
+
+def _minutes(value):
+    if not re.fullmatch(r"[0-9]+", value) or int(value) < 1:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a whole number of minutes above 0")
+    return int(value)
 
 
 def main():
@@ -102,6 +133,7 @@ def main():
         dest="prefixes",
         action="append",
         required=True,
+        type=_prefix,
         metavar="PREFIX",
         help="IP prefix to monitor (repeatable, e.g. --prefix 185.70.40.0/24)",
     )
@@ -110,24 +142,27 @@ def main():
         dest="authorized_as",
         action="append",
         required=True,
+        type=_asn,
         metavar="ASN",
         help="AS number authorised to announce the prefix (repeatable)",
     )
     parser.add_argument(
         "--start",
         required=True,
+        type=_datetime,
         metavar="DATETIME",
         help='Start of the review window, e.g. "2020-09-29 16:00:00"',
     )
     parser.add_argument(
         "--stop",
         required=True,
+        type=_datetime,
         metavar="DATETIME",
         help='End of the review window, e.g. "2020-09-29 18:59:59"',
     )
     parser.add_argument(
         "--interval",
-        type=int,
+        type=_minutes,
         default=180,
         metavar="MINUTES",
         help="Stream chunk size in minutes (default: 180)",
@@ -142,6 +177,8 @@ def main():
         "See routeviews.org/routeviews/index.php/collectors/",
     )
     args = parser.parse_args()
+    if args.start >= args.stop:
+        parser.error("--start must be earlier than --stop")
     if _webhook_url() and not _webhook_url().lower().startswith("https://"):
         parser.error("DISCORD_WEBHOOK_URL must start with https://")
 
