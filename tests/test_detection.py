@@ -15,11 +15,6 @@ def _elem(fields):
     return types.SimpleNamespace(fields=fields)
 
 
-def _withdrawal():
-    """Withdrawal records have no .fields attribute."""
-    return types.SimpleNamespace()
-
-
 AUTH_AS = ["62371"]
 PREFIX = "185.70.40.0/24"
 
@@ -43,12 +38,6 @@ def test_multiple_authorized_as_none_flagged():
     elem = _elem({"prefix": PREFIX, "as-path": "1299 99999"})
     _, _, asorin, is_hijack = _check_elem(elem, ["62371", "99999"])
     assert not is_hijack
-
-
-def test_withdrawal_raises_attribute_error():
-    # generate_streams catches AttributeError; verify _check_elem raises it
-    with pytest.raises(AttributeError):
-        _check_elem(_withdrawal(), AUTH_AS)
 
 
 def test_missing_as_path_raises_key_error():

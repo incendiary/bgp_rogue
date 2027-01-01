@@ -42,7 +42,9 @@ def _check_elem(elem, list_of_auth_as):
     pref = elem.fields["prefix"]
     aspath = elem.fields["as-path"]
     asorin = aspath.split(" ")[-1]
-    return pref, aspath, asorin, asorin not in list_of_auth_as
+    # an AS set origin reads "{a,b}": every member must be authorised
+    is_hijack = any(asn not in list_of_auth_as for asn in asorin.strip("{}").split(","))
+    return pref, aspath, asorin, is_hijack
 
 
 def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors, alerted):
@@ -66,9 +68,11 @@ def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors, al
     for record in stream.records():
         records += record.status == "valid"
         for elem in record:
+            if elem.type != "A":  # withdrawals and peer states have no AS path
+                continue
             try:
                 pref, aspath, asorin, is_hijack = _check_elem(elem, list_of_auth_as)
-                print(f"Expected Announcement found: {pref} - {aspath} - {asorin}", flush=True)
+                print(f"Announcement found: {pref} - {aspath} - {asorin}", flush=True)
                 if is_hijack:
                     alert = f"*** Potential Hijack ***\n prefix {pref} by as {asorin}"
                     print(alert)
@@ -76,10 +80,6 @@ def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors, al
                     if (pref, asorin) not in alerted and _send_discord_alert(alert):
                         alerted.add((pref, asorin))
                     print(elem)
-
-            except AttributeError:
-                # withdrawals arrive as update|W with no fields
-                print(elem, end="\n", flush=True)
 
             except KeyError as e:
                 print(e)

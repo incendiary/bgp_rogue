@@ -92,7 +92,7 @@ Expected output when a hijack is detected:
 ```
 currently reviewing from 2020-09-29 16:00:00 UTC to 2020-09-29 18:59:59 UTC
 Got Stream
-Expected Announcement found: 185.70.40.0/24 - 1299 3356 1221 - 1221
+Announcement found: 185.70.40.0/24 - 1299 3356 1221 - 1221
 *** Potential Hijack ***
  prefix 185.70.40.0/24 by as 1221
 ```

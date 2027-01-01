@@ -1,6 +1,8 @@
+import types
+
 import pytest
 
-from tests.conftest import Record, announcement
+from tests.conftest import PREFIX, Record, announcement
 
 
 def test_discord_request_names_the_tool(tool):
@@ -114,3 +116,29 @@ def test_review_that_reads_no_data_says_so_and_fails(tool, status):
 def test_quiet_window_with_data_is_not_a_failure(tool):
     tool.records = [Record()]  # data read, nothing matched the prefix filter
     tool.run()
+
+
+@pytest.mark.parametrize(
+    "origin, hijack",
+    [("{62371}", False), ("{62371,99999}", False), ("{62371,1221}", True), ("{1221}", True)],
+)
+def test_as_set_origin_is_checked_member_by_member(tool, capsys, origin, hijack):
+    tool.records = [Record([announcement(f"1299 {origin}")])]
+    tool.run(extra=["--authorized-as", "99999"])
+    assert ("Potential Hijack" in capsys.readouterr().out) is hijack
+
+
+def test_withdrawal_prints_nothing_about_as_path(tool, capsys):
+    withdrawal = types.SimpleNamespace(type="W", fields={"prefix": PREFIX})
+    tool.records = [Record([withdrawal])]
+    tool.run()
+    out = capsys.readouterr().out
+    assert "as-path" not in out
+    assert "Potential Hijack" not in out
+
+
+def test_announcements_are_not_labelled_expected(tool, capsys):
+    tool.run()
+    out = capsys.readouterr().out
+    assert "Announcement found: " in out
+    assert "Expected" not in out
