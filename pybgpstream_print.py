@@ -6,6 +6,7 @@ import ipaddress
 import json as _json
 import os
 import re
+import sys
 import urllib.request
 
 import pybgpstream
@@ -61,25 +62,29 @@ def generate_streams(list_of_prefix, list_of_auth_as, start, end, collectors, al
 
     print("Got Stream", end="\n", flush=True)
 
-    for elem in stream:
-        try:
-            pref, aspath, asorin, is_hijack = _check_elem(elem, list_of_auth_as)
-            print(f"Expected Announcement found: {pref} - {aspath} - {asorin}", flush=True)
-            if is_hijack:
-                alert = f"*** Potential Hijack ***\n prefix {pref} by as {asorin}"
-                print(alert)
-                # one Discord message per (prefix, origin), so repeats cannot hit rate limits
-                if (pref, asorin) not in alerted and _send_discord_alert(alert):
-                    alerted.add((pref, asorin))
-                print(elem)
+    records = 0
+    for record in stream.records():
+        records += record.status == "valid"
+        for elem in record:
+            try:
+                pref, aspath, asorin, is_hijack = _check_elem(elem, list_of_auth_as)
+                print(f"Expected Announcement found: {pref} - {aspath} - {asorin}", flush=True)
+                if is_hijack:
+                    alert = f"*** Potential Hijack ***\n prefix {pref} by as {asorin}"
+                    print(alert)
+                    # one Discord message per (prefix, origin), so repeats cannot hit rate limits
+                    if (pref, asorin) not in alerted and _send_discord_alert(alert):
+                        alerted.add((pref, asorin))
+                    print(elem)
 
-        except AttributeError:
-            # withdrawals arrive as update|W with no fields
-            print(elem, end="\n", flush=True)
+            except AttributeError:
+                # withdrawals arrive as update|W with no fields
+                print(elem, end="\n", flush=True)
 
-        except KeyError as e:
-            print(e)
-            print(elem, end="\n", flush=True)
+            except KeyError as e:
+                print(e)
+                print(elem, end="\n", flush=True)
+    return records
 
 
 def search_streams(start_time, stop_time, list_of_auth_as, list_of_prefixes, interval, collectors):
@@ -87,11 +92,17 @@ def search_streams(start_time, stop_time, list_of_auth_as, list_of_prefixes, int
 
     start = start_time
     alerted = set()
+    records = 0
     while start <= stop_time:
         end = min(start + datetime.timedelta(minutes=interval), stop_time)
-        generate_streams(list_of_prefixes, list_of_auth_as, start, end, collectors, alerted)
+        records += generate_streams(
+            list_of_prefixes, list_of_auth_as, start, end, collectors, alerted
+        )
         # BGPStream includes both ends of a window, so the next one starts a second later
         start = end + datetime.timedelta(seconds=1)
+
+    if not records:
+        sys.exit("[!] No BGP data was read. Check --collector, --start and --stop.")
 
 
 def _prefix(value):

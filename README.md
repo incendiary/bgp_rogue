@@ -31,6 +31,8 @@ RouteViews collector (rrc00)
                 └─ YES → print "*** Potential Hijack ***"
 ```
 
+If no data at all could be read (for example, a mistyped collector name), the script says so and exits with a non-zero status.
+
 The script chunks the review window into `--interval`-minute slices and processes each slice sequentially, printing progress as it goes. Only the `rrc00` collector is used by default; this can be changed in the source.
 
 ---

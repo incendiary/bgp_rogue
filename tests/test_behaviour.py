@@ -99,3 +99,18 @@ def test_failed_discord_post_is_tried_again(tool, monkeypatch):
     tool.records = [Record([announcement()] * 3)]
     tool.run()
     assert len(attempts) == 2
+
+
+@pytest.mark.parametrize("status", ["valid", "corrupted-source"])
+def test_review_that_reads_no_data_says_so_and_fails(tool, status):
+    empty = Record()
+    empty.status = status
+    tool.records = [] if status == "valid" else [empty]
+    with pytest.raises(SystemExit) as exc:
+        tool.run()
+    assert "No BGP data was read" in str(exc.value.code)
+
+
+def test_quiet_window_with_data_is_not_a_failure(tool):
+    tool.records = [Record()]  # data read, nothing matched the prefix filter
+    tool.run()
