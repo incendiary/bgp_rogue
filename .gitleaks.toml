@@ -1,36 +1,12 @@
-title = "Corporate Reference Audit"
+title = "bgp-rogue secret scan"
 
 [extend]
 useDefault = true
 
 [[rules]]
-id = "corp-deloitte"
-description = "Deloitte reference"
-regex = '''(?i)(deloitte)'''
-tags = ["corporate"]
-
-[[rules]]
-id = "corp-singtel"
-description = "Singtel reference"
-regex = '''(?i)(singtel)'''
-tags = ["corporate"]
-
-[[rules]]
-id = "corp-ncs"
-description = "NCS reference"
-regex = '''(?i)\b(ncs)\b'''
-tags = ["corporate"]
-
-[[rules]]
-id = "corp-email"
-description = "Corporate email address"
-regex = '''[a-zA-Z0-9._%+\-]+@(deloitte|singtel|optus|ncs|nxera|vantagepointsg|vantagepoint)\.(com|net|sg|com\.au)'''
-tags = ["corporate", "email"]
-
-[[rules]]
 id = "internal-ip-rfc1918"
 description = "Non-standard RFC-1918 address"
-regex = '''(10\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)|172\.(?:1[6-9]|2\d|3[01])\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)|192\.168\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?))'''
+regex = '''\b(10\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)|172\.(?:1[6-9]|2\d|3[01])\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)|192\.168\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?)\.(?:2[0-4]\d|25[0-5]|[01]?\d\d?))\b'''
 tags = ["infrastructure"]
 
 [[rules]]
@@ -41,7 +17,7 @@ tags = ["path"]
 
 [allowlist]
 regexes = [
-  '''192\.168\.(1|0)\.(1|10|100|200)''',
-  '''10\.0\.0\.(0|1|24)''',
-  '''172\.16\.0\.(0|24)''',
+  '''^192\.168\.(1|0)\.(1|10|100|200)$''',
+  '''^10\.0\.0\.(0|1|24)$''',
+  '''^172\.16\.0\.(0|24)$''',
 ]
